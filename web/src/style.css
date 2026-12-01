@@ -501,10 +501,9 @@ main {
 }
 .lineage {
   display: grid;
-  margin-bottom: 16px;
   text-align: center;
 }
-.lineage h2 {
+.lineage-current {
   position: relative;
   width: fit-content;
   max-width: 100%;
@@ -512,6 +511,8 @@ main {
   padding: 4px 8px;
   border: 1px solid;
   font-size: 17px;
+  line-height: 1.15;
+  letter-spacing: -0.6px;
 }
 .lineage-row {
   display: grid;
@@ -543,8 +544,8 @@ main {
 }
 .lineage-node::before,
 .lineage-node::after,
-.lineage-origins + h2::before,
-.lineage h2:has(+ .lineage-offshoots)::after {
+.lineage-origins + .lineage-current::before,
+.lineage-current:has(+ .lineage-offshoots)::after {
   position: absolute;
   content: '';
   pointer-events: none;
@@ -593,19 +594,19 @@ main {
 .lineage-offshoots .lineage-node::after {
   top: 0;
 }
-.lineage-origins + h2::before,
-.lineage h2:has(+ .lineage-offshoots)::after {
+.lineage-origins + .lineage-current::before,
+.lineage-current:has(+ .lineage-offshoots)::after {
   inset-inline-start: 50%;
   height: 10px;
   border-inline-start: 1px solid;
 }
-.lineage-origins + h2::before {
+.lineage-origins + .lineage-current::before {
   top: -11px;
 }
-.lineage-origins:not(:has(.lineage-parent)) + h2::before {
+.lineage-origins:not(:has(.lineage-parent)) + .lineage-current::before {
   border-inline-start-style: dashed;
 }
-.lineage h2:has(+ .lineage-offshoots)::after {
+.lineage-current:has(+ .lineage-offshoots)::after {
   bottom: -11px;
 }
 .trail {
@@ -761,7 +762,7 @@ main {
     margin: 0 0 8px 12px;
     font-size: 20px;
   }
-  .canvas:not(.artist-view) + #sidebar #detail > h2 {
+  .canvas:not(.artist-view) + #sidebar h2 {
     padding-top: 8px;
   }
   .sonic-view .canvas {

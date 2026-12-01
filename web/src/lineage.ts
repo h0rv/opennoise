@@ -5,8 +5,7 @@ export function renderLineage(
   genres: ReadonlyMap<string, Genre>,
   escape: (value: string) => string,
 ): string {
-  const heading = `<h2>${escape(genre.name)}</h2>`;
-  if (!lineage) return heading;
+  if (!lineage) return '';
 
   const names = (ids?: string[]) =>
     (ids ?? [])
@@ -25,11 +24,11 @@ export function renderLineage(
       .join('');
   const origins = nodes(parents, 'Parent') + nodes(influences, 'Influence');
   const descendants = nodes(offshoots, 'Offshoot');
-  if (!origins && !descendants) return heading;
+  if (!origins && !descendants) return '';
 
-  return `<div class="lineage" role="group" aria-label="Genre lineage">
+  return `<section><h3>Lineage</h3><div class="lineage">
     ${origins ? `<ul class="lineage-row lineage-origins" aria-label="Origins">${origins}</ul>` : ''}
-    ${heading}
+    <strong class="lineage-current">${escape(genre.name)}</strong>
     ${descendants ? `<ul class="lineage-row lineage-offshoots" aria-label="Offshoots">${descendants}</ul>` : ''}
-  </div>`;
+  </div></section>`;
 }

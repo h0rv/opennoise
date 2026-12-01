@@ -233,11 +233,9 @@ async function start() {
     if (!detail) return;
     const entity = 'genre' in detail ? detail.genre : detail.artist;
     const saved = trail.some((entry) => entry.kind === selected!.kind && entry.id === selected!.id);
-    const heading =
-      'genre' in detail ? renderLineage(detail, genres, escape) : `<h2>${escape(entity.name)}</h2>`;
-    drawer.innerHTML = `${heading}${'genre' in detail ? breadcrumbs(detail.genre) : detail.artist.disambiguation ? `<p class="about">${escape(detail.artist.disambiguation)}</p>` : ''}<button id="save" ${saved || trail.length >= 50 ? 'disabled' : ''}>${saved ? 'Saved' : trail.length >= 50 ? 'Saved items full' : 'Save'}</button>${'genre' in detail ? renderGenre(detail) : renderArtist(detail)}`;
+    drawer.innerHTML = `<h2>${escape(entity.name)}</h2>${'genre' in detail ? breadcrumbs(detail.genre) : detail.artist.disambiguation ? `<p class="about">${escape(detail.artist.disambiguation)}</p>` : ''}<button id="save" ${saved || trail.length >= 50 ? 'disabled' : ''}>${saved ? 'Saved' : trail.length >= 50 ? 'Saved items full' : 'Save'}</button>${'genre' in detail ? renderGenre(detail) : renderArtist(detail)}`;
     if (view === 'artists') canvas.querySelector('.artist-heading')?.append(previewHost);
-    else drawer.firstElementChild!.after(previewHost);
+    else drawer.querySelector('h2')!.after(previewHost);
   }
 
   function renderGenre(data: GenreDetail) {
@@ -251,7 +249,7 @@ async function start() {
             )
             .join('')}</section>`
         : ''
-    }${
+    }${renderLineage(data, genres, escape)}${
       data.related?.length
         ? `<section><h3>Related genres</h3>${data.related
             .slice(0, 6)

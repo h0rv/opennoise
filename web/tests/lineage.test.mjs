@@ -19,13 +19,14 @@ test('places parents and influences before the selection and offshoots after it'
   });
   const links = [...html.matchAll(/data-kind="genre" data-id="([^"]+)"/g)].map((link) => link[1]);
   assert.deepEqual(links, ['parent', 'other-parent', 'influence', 'offshoot']);
+  assert.match(html, /^<section><h3>Lineage<\/h3>/);
   assert.match(
     html,
-    /lineage-origins.*lineage-influence.*\s+<h2>selected<\/h2>\s+.*lineage-offshoots/,
+    /lineage-origins.*lineage-influence.*\s+<strong class="lineage-current">selected<\/strong>\s+.*lineage-offshoots/,
   );
 });
 
-test('keeps the normal heading and omits the diagram when no relation resolves', () => {
-  assert.equal(render(undefined), '<h2>selected</h2>');
-  assert.equal(render({ offshoots: ['unknown'] }), '<h2>selected</h2>');
+test('omits the Lineage section when no relation resolves', () => {
+  assert.equal(render(undefined), '');
+  assert.equal(render({ offshoots: ['unknown'] }), '');
 });
