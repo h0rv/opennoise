@@ -500,8 +500,113 @@ main {
   text-underline-offset: 3px;
 }
 .lineage {
-  color: #111;
-  line-height: 1.75;
+  display: grid;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.lineage h2 {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 4px 8px;
+  border: 1px solid;
+  font-size: 17px;
+}
+.lineage-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lineage-node {
+  --branch: solid;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-inline: 3px;
+}
+.lineage-influence {
+  --branch: dashed;
+}
+.lineage-node button {
+  min-width: 0;
+  min-height: 32px;
+  padding: 3px 2px;
+  border: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lineage-node::before,
+.lineage-node::after,
+.lineage-origins + h2::before,
+.lineage h2:has(+ .lineage-offshoots)::after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+}
+.lineage-node::before {
+  inset-inline-start: 50%;
+  height: 10px;
+  border-inline-start: 1px var(--branch);
+}
+.lineage-node::after {
+  display: none;
+  inset-inline: 0;
+  border-block-start: 1px var(--branch);
+}
+.lineage-node:first-child:not(:only-child)::after {
+  display: block;
+  inset-inline-start: 50%;
+}
+.lineage-node:last-child:not(:only-child)::after {
+  display: block;
+  inset-inline-end: 50%;
+}
+.lineage-node:first-child:nth-last-child(3)::after {
+  inset-inline-end: -50%;
+}
+.lineage-node:last-child:nth-child(3)::after {
+  inset-inline-start: -50%;
+}
+.lineage-origins {
+  margin-bottom: 9px;
+}
+.lineage-origins .lineage-node {
+  padding-bottom: 10px;
+}
+.lineage-origins .lineage-node::before,
+.lineage-origins .lineage-node::after {
+  bottom: 0;
+}
+.lineage-offshoots {
+  margin-top: 9px;
+}
+.lineage-offshoots .lineage-node {
+  padding-top: 10px;
+}
+.lineage-offshoots .lineage-node::before,
+.lineage-offshoots .lineage-node::after {
+  top: 0;
+}
+.lineage-origins + h2::before,
+.lineage h2:has(+ .lineage-offshoots)::after {
+  inset-inline-start: 50%;
+  height: 10px;
+  border-inline-start: 1px solid;
+}
+.lineage-origins + h2::before {
+  top: -11px;
+}
+.lineage-origins:not(:has(.lineage-parent)) + h2::before {
+  border-inline-start-style: dashed;
+}
+.lineage h2:has(+ .lineage-offshoots)::after {
+  bottom: -11px;
 }
 .trail {
   flex-shrink: 0;
@@ -656,7 +761,7 @@ main {
     margin: 0 0 8px 12px;
     font-size: 20px;
   }
-  .canvas:not(.artist-view) + #sidebar h2 {
+  .canvas:not(.artist-view) + #sidebar #detail > h2 {
     padding-top: 8px;
   }
   .sonic-view .canvas {

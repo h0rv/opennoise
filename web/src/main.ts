@@ -4,6 +4,7 @@ import { MapCanvas } from './map-canvas';
 import { SonicMap } from './sonic-map';
 import { searchableEntry, searchMatches } from './search';
 import { PreviewPlayer } from './preview';
+import { renderLineage } from './lineage';
 import type { Genre, GenreDetail, ArtistDetail, SearchEntry } from './catalog';
 import './style.css';
 
@@ -232,33 +233,11 @@ async function start() {
     if (!detail) return;
     const entity = 'genre' in detail ? detail.genre : detail.artist;
     const saved = trail.some((entry) => entry.kind === selected!.kind && entry.id === selected!.id);
-    drawer.innerHTML = `<h2>${escape(entity.name)}</h2>${'genre' in detail ? breadcrumbs(detail.genre) + renderLineage(detail) : detail.artist.disambiguation ? `<p class="about">${escape(detail.artist.disambiguation)}</p>` : ''}<button id="save" ${saved || trail.length >= 50 ? 'disabled' : ''}>${saved ? 'Saved' : trail.length >= 50 ? 'Saved items full' : 'Save'}</button>${'genre' in detail ? renderGenre(detail) : renderArtist(detail)}`;
+    const heading =
+      'genre' in detail ? renderLineage(detail, genres, escape) : `<h2>${escape(entity.name)}</h2>`;
+    drawer.innerHTML = `${heading}${'genre' in detail ? breadcrumbs(detail.genre) : detail.artist.disambiguation ? `<p class="about">${escape(detail.artist.disambiguation)}</p>` : ''}<button id="save" ${saved || trail.length >= 50 ? 'disabled' : ''}>${saved ? 'Saved' : trail.length >= 50 ? 'Saved items full' : 'Save'}</button>${'genre' in detail ? renderGenre(detail) : renderArtist(detail)}`;
     if (view === 'artists') canvas.querySelector('.artist-heading')?.append(previewHost);
-    else drawer.querySelector('h2')!.after(previewHost);
-  }
-
-  function renderLineage({ lineage }: GenreDetail) {
-    if (!lineage) return '';
-    const groups = [
-      [lineage.parents, '↑', 'Parent genre'],
-      [lineage.influences, '←', 'Influence'],
-      [lineage.offshoots, '→', 'Offshoot'],
-    ] as const;
-    const rows = groups
-      .map(([ids, arrow, label]) => {
-        const links = (ids ?? [])
-          .map((id) => genres.get(id))
-          .filter((genre) => genre !== undefined)
-          .slice(0, 2)
-          .map(
-            ({ id, name }) =>
-              `<button data-kind="genre" data-id="${escape(id)}" aria-label="${label}: ${escape(name)}">${escape(name)}</button>`,
-          )
-          .join(' · ');
-        return links ? `<div><span aria-hidden="true">${arrow}</span> ${links}</div>` : '';
-      })
-      .join('');
-    return rows ? `<div class="breadcrumbs lineage">${rows}</div>` : '';
+    else drawer.firstElementChild!.after(previewHost);
   }
 
   function renderGenre(data: GenreDetail) {
