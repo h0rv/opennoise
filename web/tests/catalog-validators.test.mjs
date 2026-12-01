@@ -57,3 +57,16 @@ test('precompiled checks keep ID, range, alias, URL and extra-field rules', () =
     assert.equal(validators[definition](data), false);
   }
 });
+
+test('genre details accept optional lineage with distinct valid IDs', () => {
+  const original = cases.find(([definition]) => definition === 'GenreDetail')[1];
+  const valid = { ...original, lineage: { parents: ['rock'], offshoots: ['dream-pop'] } };
+  assert.equal(validators.GenreDetail(valid), true);
+  for (const lineage of [
+    {},
+    { influences: [] },
+    { parents: ['rock', 'rock'] },
+    { offshoots: ['../bad'] },
+  ])
+    assert.equal(validators.GenreDetail({ ...original, lineage }), false);
+});

@@ -99,11 +99,23 @@
     "ArtistScores": {
       "type": ["array", "null"], "items": {"$ref": "#/$defs/ArtistScore"}
     },
+    "LineageIds": {
+      "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/GenreId"}
+    },
+    "Lineage": {
+      "type": "object", "minProperties": 1, "additionalProperties": false,
+      "properties": {
+        "parents": {"$ref": "#/$defs/LineageIds"},
+        "influences": {"$ref": "#/$defs/LineageIds"},
+        "offshoots": {"$ref": "#/$defs/LineageIds"}
+      }
+    },
     "GenreDetail": {
       "type": "object", "additionalProperties": false, "required": ["genre", "members", "related"],
       "properties": {
         "genre": {"$ref": "#/$defs/Genre"},
-        "members": {"$ref": "#/$defs/ArtistScores"}, "related": {"$ref": "#/$defs/GenreScores"}
+        "members": {"$ref": "#/$defs/ArtistScores"}, "related": {"$ref": "#/$defs/GenreScores"},
+        "lineage": {"$ref": "#/$defs/Lineage"}
       }
     },
     "Link": {

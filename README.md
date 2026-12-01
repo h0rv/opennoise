@@ -71,8 +71,14 @@ Use the pinned Every Noise `map.html` and `enao.json` in `data/m2`.
 ```sh
 uv run on ingest configs/discogs-masters.toml
 uv run python -m opennoise.discogs_styles release "$release_id" "$tags_run" "$layout_bundle"
+uv run python -m opennoise.lineage release
 uv run python -m opennoise.contract release
 ```
+
+Lineage matches Wikidata's direct subclass, influence and derivation statements to the
+catalog's final genre IDs. Run it after catalog naming and additions. To include MusicBrainz
+subgenre, influence and fusion relations, pass `--musicbrainz path/to/mbdump` with the
+`genre`, `genre_alias`, `l_genre_genre`, `link` and `link_type` tables from the CC0 core dump.
 
 Compare the input and output with `opennoise.genre_order` using the same
 Wikidata and Every Noise references before publishing.

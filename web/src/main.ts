@@ -4,6 +4,7 @@ import { MapCanvas } from './map-canvas';
 import { SonicMap } from './sonic-map';
 import { searchableEntry, searchMatches } from './search';
 import { PreviewPlayer } from './preview';
+import { renderLineage } from './lineage';
 import type { Genre, GenreDetail, ArtistDetail, SearchEntry } from './catalog';
 import './style.css';
 
@@ -248,7 +249,7 @@ async function start() {
             )
             .join('')}</section>`
         : ''
-    }${
+    }${renderLineage(data, genres, escape)}${
       data.related?.length
         ? `<section><h3>Related genres</h3>${data.related
             .slice(0, 6)

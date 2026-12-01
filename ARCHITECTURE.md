@@ -24,6 +24,7 @@ live in `data/` and `runs/`; configs explicitly reference their dependencies.
 - **Catalog** — `catalog.py` exports JSON with stable genre IDs, hierarchy, memberships,
   coordinates, similar artists and vector-based related genres.
   `data/registry/genres.json` persists genre IDs between builds.
+  `lineage.py` enriches the finalized catalog with direct relations between named genres.
   `contract.py` validates the catalog against `catalog.schema.json`.
 
 ## Browser and deployment
