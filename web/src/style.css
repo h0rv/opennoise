@@ -499,6 +499,10 @@ main {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.lineage {
+  color: #111;
+  line-height: 1.75;
+}
 .trail {
   flex-shrink: 0;
   max-height: 30dvh;

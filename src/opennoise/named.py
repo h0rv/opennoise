@@ -104,6 +104,7 @@ def rewrite(root, release_id, manifest, rows, targets, *, named_layout=False, ad
     projected = defaultdict(list)
     for i, g in kept.items():
         detail = details[i]
+        detail.pop("lineage", None)
         ranked = sorted(members[i].values(), key=lambda m: (-m["score"], m["artist"]["id"]))
         detail["members"] = ranked if manifest["membership"] is not None else None
         g["member_count"] = len(ranked) if manifest["membership"] is not None else None

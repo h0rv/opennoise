@@ -73,6 +73,7 @@ def validate_release(root: Path) -> dict:
             for row in rows:
                 artist_summary(row["artist"])
 
+    origins, offshoots = set(), set()
     for id_, genre in genres.items():
         positions(genre)
         entry = search["genre", id_]
@@ -92,9 +93,20 @@ def validate_release(root: Path) -> dict:
         for member in detail["members"] or []:
             memberships[member["artist"]["id"]][id_] = member["score"]
         ranked(detail["related"], genres, "genre_similarity", self_id=id_)
+        lineage = detail.get("lineage", {})
+        ids = [other for group in lineage.values() for other in group]
+        if len(ids) != len(set(ids)) or any(other not in genres or other == id_ for other in ids):
+            raise ValueError(f"Invalid genre lineage at {id_}")
+        origins.update(
+            (id_, other) for kind in ("parents", "influences") for other in lineage.get(kind, [])
+        )
+        offshoots.update((other, id_) for other in lineage.get("offshoots", []))
         count = None if detail["members"] is None else len(detail["members"])
         if genre["member_count"] != count:
             raise ValueError(f"Inconsistent member count: {id_}")
+
+    if origins != offshoots:
+        raise ValueError("Inconsistent genre lineage directions")
 
     for id_ in sorted(artist_ids):
         detail = read(f"artists/{id_}.json", "ArtistDetail")
