@@ -95,6 +95,14 @@ def wikidata(cache: Path) -> tuple[list[Name], list[Relation]]:
   ?genre ?kind ?origin .
 }}""",
     )
+    performances = {
+        row["item"]["value"]
+        for row in query(
+            cache,
+            "wikidata-performances",
+            "SELECT ?item WHERE { ?item wdt:P279 wd:Q6942562 }",
+        )
+    }
     return (
         list(
             {
@@ -115,6 +123,8 @@ def wikidata(cache: Path) -> tuple[list[Name], list[Relation]]:
                 WD_TYPES[row["kind"]["value"].rsplit("/", 1)[-1]],
             )
             for row in edges
+            if row["genre"]["value"] not in performances
+            and row["origin"]["value"] not in performances
         ],
     )
 

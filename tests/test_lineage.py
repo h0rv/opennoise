@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from opennoise.contract import validate_release
-from opennoise.lineage import Genre, Name, Relation, build, ingest, musicbrainz
+from opennoise.lineage import Genre, Name, Relation, build, ingest, musicbrainz, wikidata
 
 
 def test_match_prefers_canonical_names_and_omits_ambiguity():
@@ -66,6 +66,34 @@ def test_musicbrainz_relation_directions(tmp_path):
     names, edges = musicbrainz(tmp_path)
     assert Name("2", "Child alias", False) in names
     assert edges == [Relation("2", "1", "parents"), Relation("2", "3", "influences")]
+
+
+def test_wikidata_omits_relations_to_and_from_performances(tmp_path):
+    data = {
+        "wikidata-names": [
+            {"genre": "wd/Q1", "label": "singing"},
+            {"genre": "wd/Q2", "label": "rock"},
+            {"genre": "wd/Q3", "label": "shoegaze"},
+        ],
+        "wikidata-edges": [
+            {"genre": "wd/Q1", "kind": "wdt/P279", "origin": "wd/Q2"},
+            {"genre": "wd/Q3", "kind": "wdt/P737", "origin": "wd/Q1"},
+            {"genre": "wd/Q3", "kind": "wdt/P279", "origin": "wd/Q2"},
+        ],
+        "wikidata-performances": [{"item": "wd/Q1"}],
+    }
+    for name, rows in data.items():
+        bindings = [{key: {"value": value} for key, value in row.items()} for row in rows]
+        (tmp_path / f"{name}.json").write_text(
+            json.dumps(
+                {"results": {"bindings": bindings}, "meta": {"result-size-total": len(rows)}}
+            )
+        )
+
+    names, relations = wikidata(tmp_path)
+
+    assert Name("Q1", "singing", True) in names
+    assert relations == [Relation("Q3", "Q2", "parents")]
 
 
 def test_lineage_ingestion_and_release_contract(tmp_path):
